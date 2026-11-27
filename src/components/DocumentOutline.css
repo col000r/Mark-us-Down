@@ -1,0 +1,163 @@
+/* Document outline: a rail of ticks in the preview's left margin that expands
+   into a clickable table of contents on hover. */
+
+.doc-outline {
+  /* Spans the pane so the rail and panel can size against it; it only
+     reacts to the pointer where its children are. */
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 4px;
+  right: 12px;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.doc-outline-rail,
+.doc-outline-panel {
+  pointer-events: auto;
+}
+
+/* --- Collapsed: tick rail (sits inside the preview's 40px left padding) --- */
+
+.doc-outline-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  /* Padding makes a comfortable hover target around the 2px ticks */
+  padding: 16px 10px;
+  width: fit-content;
+  max-height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  transition: opacity 0.15s ease;
+}
+
+.doc-outline-tick {
+  display: block;
+  flex-shrink: 0;
+  height: 2px;
+  width: 8px;
+  border-radius: 1px;
+  background-color: var(--text-secondary);
+  opacity: 0.45;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.doc-outline-tick.depth-0 {
+  width: 16px;
+}
+
+.doc-outline-tick.depth-1 {
+  width: 12px;
+}
+
+.doc-outline-rail .doc-outline-tick.active,
+.doc-outline-item.active .doc-outline-tick {
+  background-color: var(--link-color);
+  opacity: 1;
+  height: 3px;
+}
+
+/* --- Expanded: outline panel --- */
+
+.doc-outline-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  width: 280px;
+  max-width: 100%;
+  max-height: 100%;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+  border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.08);
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.97);
+  transform-origin: top left;
+  /* Short delay on the way out so the panel doesn't flicker shut */
+  transition: opacity 0.12s ease 0.1s, transform 0.12s ease 0.1s, visibility 0s linear 0.22s;
+}
+
+.doc-outline:hover .doc-outline-panel,
+.doc-outline:focus-within .doc-outline-panel {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.12s ease, transform 0.12s ease, visibility 0s;
+}
+
+.doc-outline:hover .doc-outline-rail,
+.doc-outline:focus-within .doc-outline-rail {
+  opacity: 0;
+}
+
+.doc-outline-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 5px 8px 5px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+
+.doc-outline-item:hover,
+.doc-outline-item:focus-visible {
+  background-color: var(--bg-code);
+  color: var(--text-primary);
+  outline: none;
+}
+
+.doc-outline-item.active {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* Fixed-width tick column so labels line up regardless of tick length */
+.doc-outline-item .doc-outline-tick {
+  margin-right: 14px;
+}
+
+.doc-outline-item .doc-outline-tick.depth-1 {
+  margin-right: 18px;
+}
+
+.doc-outline-item .doc-outline-tick.depth-2 {
+  margin-right: 22px;
+}
+
+.doc-outline-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.doc-outline-item.depth-1 .doc-outline-label {
+  padding-left: 12px;
+}
+
+.doc-outline-item.depth-2 .doc-outline-label {
+  padding-left: 24px;
+}
+
+@media print {
+  .doc-outline {
+    display: none !important;
+  }
+}

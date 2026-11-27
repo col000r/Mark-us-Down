@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { markdownParser } from '../services/markdownParser'
+import { DocumentOutline } from './DocumentOutline'
 import './PreviewPane.css'
 
 interface PreviewPaneProps {
@@ -116,15 +117,18 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
   }
 
   return (
-    <div
-      ref={containerRef}
-      className={`preview-pane ${className}`}
-      onScroll={handleScroll}
-    >
+    <div className="preview-pane-frame">
       <div
-        className="preview-content"
-        dangerouslySetInnerHTML={{ __html: htmlContent }}
-      />
+        ref={containerRef}
+        className={`preview-pane ${className}`}
+        onScroll={handleScroll}
+      >
+        <div
+          className="preview-content"
+          dangerouslySetInnerHTML={{ __html: htmlContent }}
+        />
+      </div>
+      <DocumentOutline scrollerRef={containerRef} contentKey={htmlContent} />
     </div>
   )
 }
