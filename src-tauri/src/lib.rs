@@ -328,6 +328,7 @@ async fn update_theme_menu(app_handle: tauri::AppHandle, is_dark: bool) -> Resul
     let view_menu_builder = SubmenuBuilder::new(&app_handle, "View")
         .item(&MenuItemBuilder::new(theme_text).id("theme_toggle").accelerator("CmdOrCtrl+Shift+L").build(&app_handle)?)
         .item(&MenuItemBuilder::new("Toggle Reading Mode").id("reading_mode").accelerator("CmdOrCtrl+E").build(&app_handle)?)
+        .item(&MenuItemBuilder::new("Toggle Full Width Preview").id("full_width").build(&app_handle)?)
         .separator()
         .item(&MenuItemBuilder::new("Zoom In").id("zoom_in").accelerator("CmdOrCtrl+Plus").build(&app_handle)?)
         .item(&MenuItemBuilder::new("Zoom Out").id("zoom_out").accelerator("CmdOrCtrl+-").build(&app_handle)?)
@@ -880,6 +881,7 @@ pub fn run() {
             let view_menu_builder = SubmenuBuilder::new(app, "View")
                 .item(&MenuItemBuilder::new("Switch to Dark Mode").id("theme_toggle").accelerator("CmdOrCtrl+Shift+L").build(app)?)
                 .item(&MenuItemBuilder::new("Toggle Reading Mode").id("reading_mode").accelerator("CmdOrCtrl+E").build(app)?)
+                .item(&MenuItemBuilder::new("Toggle Full Width Preview").id("full_width").build(app)?)
                 .separator()
                 .item(&MenuItemBuilder::new("Zoom In").id("zoom_in").accelerator("CmdOrCtrl+Plus").build(app)?)
                 .item(&MenuItemBuilder::new("Zoom Out").id("zoom_out").accelerator("CmdOrCtrl+-").build(app)?)
@@ -1191,6 +1193,11 @@ fn handle_menu_event(app: &tauri::AppHandle, event: tauri::menu::MenuEvent) {
         "reading_mode" => {
             if let Some(window) = target_window {
                 let _ = window.emit_to(window.label(), "menu-toggle-reading-mode", ());
+            }
+        }
+        "full_width" => {
+            if let Some(window) = target_window {
+                let _ = window.emit_to(window.label(), "menu-toggle-full-width", ());
             }
         }
         "about" => {

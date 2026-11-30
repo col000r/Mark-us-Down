@@ -20,6 +20,10 @@ function App() {
   const [isWeb, setIsWeb] = useState(false) // Start as false (hide buttons), set true only if web
   const [debugInfo, setDebugInfo] = useState<string>('')
   const [isReadingMode, setIsReadingMode] = useState(false)
+  // Preview text is kept to a readable column unless the user opts for full width
+  const [isFullWidth, setIsFullWidth] = useState(
+    () => localStorage.getItem('preview-full-width') === 'true'
+  )
   const [cursorPosition, setCursorPosition] = useState({ line: 1, column: 1 })
   const isTauri = !isWeb // Derived value for backward compatibility
   
@@ -187,6 +191,13 @@ function App() {
           currentWindow.listen('menu-toggle-reading-mode', () => {
             console.log('Menu toggle reading mode event received');
             setIsReadingMode(prev => !prev);
+          }),
+          currentWindow.listen('menu-toggle-full-width', () => {
+            // Read the stored value rather than this window's state, so the
+            // toggle is right even if another window changed it last
+            const next = localStorage.getItem('preview-full-width') !== 'true'
+            localStorage.setItem('preview-full-width', String(next))
+            setIsFullWidth(next)
           }),
           currentWindow.listen('menu-undo', () => {
             console.log('Menu undo event received');
@@ -668,7 +679,16 @@ function App() {
     }, 100)
     
     return () => clearTimeout(timer)
-  }, [content])
+  }, [content, isFullWidth])
+
+  // Keep the full-width preference in step across windows and tabs
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'preview-full-width') setIsFullWidth(e.newValue === 'true')
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
 
   // Drag and drop visual feedback handlers
   // File handling is done by Tauri backend, these are just for UI feedback
@@ -841,6 +861,7 @@ function App() {
             <PreviewPane
               content={content}
               currentFile={currentFile}
+              className={isFullWidth ? 'full-width' : ''}
               onScroll={handlePreviewScroll}
               onMount={handlePreviewMount}
             />

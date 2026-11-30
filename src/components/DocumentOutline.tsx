@@ -143,7 +143,12 @@ export const DocumentOutline: React.FC<DocumentOutlineProps> = ({ scrollerRef, c
               type="button"
               className={`doc-outline-item depth-${item.depth} ${i === activeIndex ? 'active' : ''}`}
               aria-current={i === activeIndex ? 'location' : undefined}
-              title={item.text}
+              onMouseEnter={(e) => {
+                // Tooltip only when the label is cut off — otherwise it just covers the list
+                const label = e.currentTarget.querySelector('.doc-outline-label')
+                e.currentTarget.title =
+                  label && label.scrollWidth > label.clientWidth ? item.text : ''
+              }}
               onClick={() => jumpTo(i)}
             >
               <span className={`doc-outline-tick depth-${item.depth}`} />

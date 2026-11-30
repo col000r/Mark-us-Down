@@ -18,13 +18,20 @@
 }
 
 .preview-content {
-  padding: 32px 40px;
-  max-width: none;
+  /* Left/right padding leaves room for the document outline rail */
+  padding: 32px 56px;
+  /* A readable column, centred when the pane is wider */
+  max-width: 54em;
+  margin: 0 auto;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
   line-height: 1.65;
   color: var(--text-primary);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   font-size: 15px;
+}
+
+.preview-pane.full-width .preview-content {
+  max-width: none;
 }
 
 /* GitHub-style markdown styling */
